@@ -11,7 +11,7 @@
       "nombre": "Aprendizaje y evolución",
       "tipo": "asignatura",
       "detalle": "completo",
-      "activo": true,
+      "activo": false,
       "palabras": "Aprendizaje y evolución",
       "color": "#8CBD18"
     },
@@ -20,7 +20,7 @@
       "nombre": "Ciclo Vital",
       "tipo": "asignatura",
       "detalle": "completo",
-      "activo": true,
+      "activo": false,
       "palabras": "Ciclo Vital",
       "color": "#B4A0FF"
     },
@@ -29,7 +29,7 @@
       "nombre": "HPD",
       "tipo": "asignatura",
       "detalle": "completo",
-      "activo": true,
+      "activo": false,
       "palabras": "HPD",
       "color": "#4FA3E0"
     },
@@ -38,7 +38,7 @@
       "nombre": "Prácticas",
       "tipo": "asignatura",
       "detalle": "completo",
-      "activo": true,
+      "activo": false,
       "palabras": "Prácticas",
       "color": "#FFC000"
     },
@@ -47,7 +47,7 @@
       "nombre": "Biología y Conducta",
       "tipo": "asignatura",
       "detalle": "completo",
-      "activo": true,
+      "activo": false,
       "palabras": "Biología y Conducta",
       "color": "#A0A0A0"
     }
