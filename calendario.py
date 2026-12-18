@@ -747,11 +747,44 @@ def leer_secreto(crudo):
     return datos
 
 
+def _publicar_en_preparacion(cfg):
+    """Sin calendarios activos: publica una página con el aviso «Calendarios en preparación»."""
+    import html as _html
+    titulo = _html.escape(cfg.get("titulo") or "Horario")
+    pagina = (
+        '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f"<title>{titulo}</title>"
+        "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
+        "font-family:Segoe UI,Arial,sans-serif;background:#f6f7f9;color:#333;text-align:center}"
+        "main{padding:2rem}h1{font-size:1.6rem;margin:0 0 .5rem}p{margin:0;color:#666}</style></head>"
+        f"<body><main><h1>{titulo}</h1><h2>Calendarios en preparación</h2>"
+        "<p>El horario se publicará aquí en cuanto esté disponible.</p></main></body></html>"
+    )
+    ruta_h = os.path.join(DIR_CACHE, "ultima_publicacion.txt")
+    huella = "en-preparacion"
+    anterior = open(ruta_h).read().strip() if os.path.exists(ruta_h) else ""
+    forzado = os.environ.get("GITHUB_EVENT_NAME") in ("push", "workflow_dispatch")
+    cambiado = forzado or huella != anterior
+    if cambiado:
+        _escribir(os.path.join(DIR_SCRIPT, "_site", "index.html"), pagina)
+        os.makedirs(DIR_CACHE, exist_ok=True)
+        with open(ruta_h, "w") as f:
+            f.write(huella)
+    print("Sin calendarios activos: " + ("se publica el aviso «Calendarios en preparación»" if cambiado else "sin cambios"))
+    salida = os.environ.get("GITHUB_OUTPUT")
+    if salida:
+        with open(salida, "a") as f:
+            f.write(f"cambiado={'true' if cambiado else 'false'}\n")
+
+
 def modo_ci():
     """Lo ejecuta la tarea programada de GitHub."""
     if not os.path.exists(CONFIG_PUBLICA):
         sys.exit(f"No se encuentra {os.path.basename(CONFIG_PUBLICA)} en el repositorio.")
     cfg = cargar_config(CONFIG_PUBLICA)
+    if not any(c.get("activo", True) for c in cfg.get("calendarios", [])):
+        return _publicar_en_preparacion(cfg)
     crudo = os.environ.get(SECRETO, "")
     if not crudo.strip():
         sys.exit(f"Falta el secreto {SECRETO} (Settings > Secrets and variables > Actions).")
